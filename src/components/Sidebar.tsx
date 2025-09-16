@@ -3,8 +3,8 @@
 import React from 'react';
 
 interface SidebarProps {
-  activeModule: 'students' | 'teachers' | 'classes';
-  onModuleChange: (module: 'students' | 'teachers' | 'classes') => void;
+  activeModule: 'students' | 'teachers' | 'classes' | 'teacher-dashboard';
+  onModuleChange: (module: 'students' | 'teachers' | 'classes' | 'teacher-dashboard') => void;
 }
 
 export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) {
@@ -12,6 +12,7 @@ export default function Sidebar({ activeModule, onModuleChange }: SidebarProps) 
     { id: 'students' as const, label: 'Students', icon: '🎓' },
     { id: 'teachers' as const, label: 'Teachers', icon: '👨‍🏫' },
     { id: 'classes' as const, label: 'Classes', icon: '🏫' },
+    { id: 'teacher-dashboard' as const, label: 'Teacher Dashboard', icon: '📊' },
   ];
 
   return (

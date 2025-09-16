@@ -6,9 +6,10 @@ import Sidebar from '@/components/Sidebar';
 import StudentsModule from '@/components/StudentsModule';
 import TeachersModule from '@/components/TeachersModule';
 import ClassesModule from '@/components/ClassesModule';
+import TeacherDashboard from '@/components/TeacherDashboard';
 
 export default function Home() {
-  const [activeModule, setActiveModule] = useState<'students' | 'teachers' | 'classes'>('students');
+  const [activeModule, setActiveModule] = useState<'students' | 'teachers' | 'classes' | 'teacher-dashboard'>('students');
 
   const renderActiveModule = () => {
     switch (activeModule) {
@@ -18,6 +19,8 @@ export default function Home() {
         return <TeachersModule />;
       case 'classes':
         return <ClassesModule />;
+      case 'teacher-dashboard':
+        return <TeacherDashboard />;
       default:
         return <StudentsModule />;
     }
@@ -30,7 +33,7 @@ export default function Home() {
         <Sidebar activeModule={activeModule} onModuleChange={setActiveModule} />
         
         {/* Main Content */}
-        <main className="flex-1 p-6">
+        <main className={`flex-1 ${activeModule === 'teacher-dashboard' ? 'p-0' : 'p-6'}`}>
           {renderActiveModule()}
         </main>
       </div>

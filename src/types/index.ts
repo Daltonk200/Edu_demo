@@ -34,6 +34,39 @@ export interface Class {
   subjects: string[];
 }
 
+// Teacher Dashboard Types
+export interface SequenceMarks {
+  [studentId: string]: number | null; // null for missing marks
+}
+
+export interface GradingData {
+  classId: string;
+  subject: string;
+  coef: number;
+  sequences: {
+    [sequenceNumber: number]: SequenceMarks;
+  };
+  optionalStudents: Set<string>; // Student IDs who don't take this subject
+}
+
+export interface TeacherAssignment {
+  classId: string;
+  className: string;
+  subject: string;
+  faculty: Faculty;
+}
+
+export interface StudentGradeRow {
+  studentId: string;
+  matricule: string;
+  name: string;
+  marks: { [sequenceNumber: number]: number | null };
+  isOptional: boolean;
+  total: number;
+  position: number;
+  remark: string;
+}
+
 // Faculty to Class mapping
 export const FACULTY_CLASSES: Record<Faculty, string[]> = {
   General: ['Form 1', 'Form 2', 'Form 3'],
