@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSchool } from '@/context/SchoolContext';
-import { Faculty, Sex, Student, FACULTY_CLASSES } from '@/types';
+import { Faculty, Sex, Student } from '@/types';
 
 interface StudentFormProps {
   editingStudent?: Student | null;
@@ -10,7 +10,7 @@ interface StudentFormProps {
 }
 
 export default function StudentForm({ editingStudent, onCancel }: StudentFormProps) {
-  const { dispatch } = useSchool();
+  const { state, dispatch } = useSchool();
   const [formData, setFormData] = useState({
     name: '',
     sex: 'Male' as Sex,
@@ -23,12 +23,17 @@ export default function StudentForm({ editingStudent, onCancel }: StudentFormPro
   const [availableClasses, setAvailableClasses] = useState<string[]>([]);
 
   useEffect(() => {
-    setAvailableClasses(FACULTY_CLASSES[formData.faculty]);
-    // Reset class selection when faculty changes
-    if (!FACULTY_CLASSES[formData.faculty].includes(formData.class)) {
+    // Get classes for the selected faculty from global state (includes duplicated classes)
+    const classesForFaculty = state.classes
+      .filter(cls => cls.faculty === formData.faculty)
+      .map(cls => cls.name);
+    setAvailableClasses(classesForFaculty);
+    
+    // Reset class selection when faculty changes and current class is not available
+    if (!classesForFaculty.includes(formData.class)) {
       setFormData(prev => ({ ...prev, class: '' }));
     }
-  }, [formData.faculty, formData.class]);
+  }, [formData.faculty, formData.class, state.classes]);
 
   // Pre-fill form when editing
   useEffect(() => {

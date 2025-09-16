@@ -8,7 +8,7 @@ export interface Student {
   id: string;
   matricule: string;
   name: string;
-  sex: Sex;
+  sex: Sex; 
   parentContact: string;
   faculty: Faculty;
   class: string;

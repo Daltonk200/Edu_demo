@@ -1,7 +1,41 @@
 'use client';
 
-import React, { createContext, useContext, useReducer, ReactNode } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import { Student, Teacher, Class, Faculty, FACULTY_CLASSES, FACULTY_SUBJECTS } from '@/types';
+
+// localStorage utilities
+const STORAGE_KEY = 'schoolData';
+
+const saveToLocalStorage = (data: SchoolState): void => {
+  try {
+    const serializedData = JSON.stringify(data);
+    localStorage.setItem(STORAGE_KEY, serializedData);
+  } catch (error) {
+    console.error('Failed to save data to localStorage:', error);
+  }
+};
+
+const loadFromLocalStorage = (): SchoolState | null => {
+  try {
+    const serializedData = localStorage.getItem(STORAGE_KEY);
+    if (serializedData === null) {
+      return null;
+    }
+    return JSON.parse(serializedData) as SchoolState;
+  } catch (error) {
+    console.error('Failed to load data from localStorage:', error);
+    return null;
+  }
+};
+
+const clearLocalStorage = (): void => {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    console.log('School data cleared from localStorage');
+  } catch (error) {
+    console.error('Failed to clear localStorage:', error);
+  }
+};
 
 interface SchoolState {
   students: Student[];
@@ -75,14 +109,33 @@ const initializeDefaultClasses = (): Class[] => {
   return classes;
 };
 
-const initialState: SchoolState = {
-  students: [],
-  teachers: [],
-  classes: initializeDefaultClasses(),
-  nextStudentId: 1,
-  nextTeacherId: 1,
-  nextClassId: Object.values(FACULTY_CLASSES).flat().length + 1,
+const getInitialState = (): SchoolState => {
+  // Try to load from localStorage first
+  if (typeof window !== 'undefined') {
+    const savedState = loadFromLocalStorage();
+    if (savedState) {
+      // Validate that the saved state has the required structure
+      if (savedState.students && savedState.teachers && savedState.classes && 
+          typeof savedState.nextStudentId === 'number' && 
+          typeof savedState.nextTeacherId === 'number' && 
+          typeof savedState.nextClassId === 'number') {
+        return savedState;
+      }
+    }
+  }
+  
+  // Fall back to default initial state
+  return {
+    students: [],
+    teachers: [],
+    classes: initializeDefaultClasses(),
+    nextStudentId: 1,
+    nextTeacherId: 1,
+    nextClassId: Object.values(FACULTY_CLASSES).flat().length + 1,
+  };
 };
+
+const initialState: SchoolState = getInitialState();
 
 function schoolReducer(state: SchoolState, action: SchoolAction): SchoolState {
   switch (action.type) {
@@ -232,6 +285,14 @@ const SchoolContext = createContext<SchoolContextType | undefined>(undefined);
 export function SchoolProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(schoolReducer, initialState);
   
+  // Auto-save state to localStorage whenever it changes
+  useEffect(() => {
+    // Only save to localStorage in the browser environment
+    if (typeof window !== 'undefined') {
+      saveToLocalStorage(state);
+    }
+  }, [state]);
+  
   const getAssignedSubjectsForClass = (classId: string, excludeTeacherId?: string): string[] => {
     const assignedSubjects: string[] = [];
     
@@ -248,7 +309,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
     
     return assignedSubjects;
   };
-  
+
   const getStudentsByClass = (className: string): Student[] => {
     return state.students.filter(student => student.class === className);
   };
@@ -258,9 +319,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
       {children}
     </SchoolContext.Provider>
   );
-}
-
-export function useSchool() {
+}export function useSchool() {
   const context = useContext(SchoolContext);
   if (context === undefined) {
     throw new Error('useSchool must be used within a SchoolProvider');
